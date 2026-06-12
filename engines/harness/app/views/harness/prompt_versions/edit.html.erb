@@ -1,0 +1,51 @@
+<h1>Override <code><%= @slug %></code></h1>
+
+<p class="muted">Creating v<%= @new_version %>. The override is active until <code>expires_at</code> (leave blank for no expiry).</p>
+
+<%= form_with url: harness.prompt_version_path(slug: @slug), method: :patch, local: true do |f| %>
+  <p>
+    <%= f.label :body, "Prompt body" %><br>
+    <%= f.text_area :body, rows: 12, style: "width: 100%; font-family: ui-monospace, Menlo, monospace;" %>
+  </p>
+  <p>
+    <%= f.label :format %><br>
+    <%= f.select :format, %w[text structured], selected: "text" %>
+  </p>
+  <p>
+    <%= f.label :expires_at, "Expires at (optional, YYYY-MM-DD HH:MM)" %><br>
+    <%= f.text_field :expires_at, placeholder: "" %>
+  </p>
+  <p>
+    <%= f.label :notes, "Notes (optional)" %><br>
+    <%= f.text_field :notes, style: "width: 100%;" %>
+  </p>
+  <p>
+    <%= f.submit "Create override", class: "button" %>
+    &nbsp;
+    <%= link_to "Cancel", harness.prompt_versions_path %>
+  </p>
+<% end %>
+
+<% if @existing_versions.any? %>
+  <h2>Existing versions</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Version</th>
+        <th>Format</th>
+        <th>Expires</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @existing_versions.each do |pv| %>
+        <tr>
+          <td>v<%= pv.version %></td>
+          <td><%= pv.format %></td>
+          <td><%= pv.expires_at ? pv.expires_at.strftime("%Y-%m-%d %H:%M") : "—" %></td>
+          <td class="muted"><%= pv.notes %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

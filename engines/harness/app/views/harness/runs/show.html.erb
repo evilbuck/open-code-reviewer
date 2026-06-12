@@ -1,0 +1,39 @@
+<h1>Run #<%= @run.id %> &mdash; <%= @run.workflow_slug %></h1>
+
+<p>
+  <span class="pill pill-<%= @run.status == 'succeeded' ? 'ok' : (@run.status == 'failed' ? 'fail' : 'run') %>"><%= @run.status %></span>
+  &nbsp;Started: <%= @run.started_at&.strftime("%Y-%m-%d %H:%M:%S") %>
+  &nbsp;Finished: <%= @run.finished_at&.strftime("%Y-%m-%d %H:%M:%S") %>
+  &nbsp;Duration: <%= @run.duration_ms ? "#{@run.duration_ms}ms" : "—" %>
+  &nbsp;Total cost: $<%= number_with_precision(@run.total_cost_usd || 0, precision: 6) %>
+</p>
+
+<h2>Input</h2>
+<pre><%= JSON.pretty_generate(@run.input || {}) %></pre>
+
+<% if @run.error_message.present? %>
+  <h2>Error</h2>
+  <p class="flash flash-alert"><%= @run.error_class %>: <%= @run.error_message %></p>
+<% end %>
+
+<h2>Steps</h2>
+<% @steps.each do |step| %>
+  <h3><%= step.position + 1 %>. <%= step.name %> &mdash; <%= step.model %></h3>
+  <p class="muted">
+    prompt: <code><%= step.prompt_slug %>@v<%= step.prompt_version %></code>
+    &middot; tokens: <%= (step.prompt_tokens || 0) + (step.completion_tokens || 0) %>
+    &middot; cost: $<%= number_with_precision(step.cost_usd || 0, precision: 6) %>
+    &middot; latency: <%= step.latency_ms %>ms
+    <% if step.predecessor_ids.any? %>
+      &middot; predecessors: <%= step.predecessor_ids.join(", ") %>
+    <% end %>
+  </p>
+  <% if step.error_message.present? %>
+    <p class="flash flash-alert"><%= step.error_class %>: <%= step.error_message %></p>
+  <% end %>
+  <% if step.output.present? %>
+    <pre><%= step.output %></pre>
+  <% end %>
+<% end %>
+
+<p><%= link_to "← Back to runs", harness.runs_path %></p>

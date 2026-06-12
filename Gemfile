@@ -33,9 +33,10 @@ gem "bootsnap", require: false
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
 gem "kamal", require: false
-
-# Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
-gem "thruster", require: false
+# Engine: harness — a Rails-mountable engine wrapping Ruby LLM. See
+# engines/harness/README.md for usage. Designed for future gem extraction.
+gem "harness", path: "engines/harness"
+gem "ruby_llm", "~> 1.0"
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 1.2"

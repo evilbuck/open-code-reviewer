@@ -1,0 +1,6 @@
+/.bundle/
+/Gemfile.lock
+/tmp/
+/test/dummy/log/
+/test/dummy/tmp/
+/test/dummy/storage/

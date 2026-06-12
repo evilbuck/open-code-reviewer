@@ -11,4 +11,6 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+  # Mount the harness engine for the admin surface. JSON API + Hotwire views.
+  mount Harness::Engine => "/harness"
 end

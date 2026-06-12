@@ -1,0 +1,27 @@
+{
+  "plan_path": ".context/2026-06-12.ruby-llm-harness/brainstorm-ruby-llm-harness.md",
+  "subject": "2026-06-12.ruby-llm-harness",
+  "slug": "ruby-llm-harness",
+  "question_count": 3,
+  "answers": {
+    "Q1_user_goal_audience": "Both \u2014 start internal Rails engine in this repo, designed for gem extraction later",
+    "Q2_workflow_scope": "All of the above (a\u2192d layered): start with prompt registry MVP, design data model for DAG/parallel/agentic without migration churn",
+    "Q3_prompt_storage": "Hybrid (c): code-first prompts in app/prompts/*.md.erb, DB override table for runtime per-tenant/A-B/hotfix patches"
+  },
+  "open_questions": [
+    "Ruby LLM 1.x API surface (chat, embed, with_tool, with_params) and provider compat for custom baseURL",
+    "DAG execution: hand-roll vs concurrent-ruby Promises.zip",
+    "Pricing data source for cost tracking",
+    "Admin UI scope for phase 1",
+    "Tool/function calling needed for v1?",
+    "Auth on admin routes",
+    "Extraction seam conventions"
+  ],
+  "defaults_committed": [
+    "Audience: internal Rails engine, gem-extractable (Q1)",
+    "Workflow: layered a\u2192d, MVP linear (Q2)",
+    "Storage: hybrid code+DB (Q3)"
+  ],
+  "last_ai_hash": "eb77923a57be2b7e35f5c05284f6aab71cfe8b1bfee79b0ca084d13a76bdcb24",
+  "last_reviewed_at": "2026-06-12T00:00:00Z"
+}

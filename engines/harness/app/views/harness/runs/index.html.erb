@@ -1,0 +1,39 @@
+<h1>Recent runs</h1>
+
+<% if @runs.empty? %>
+  <p class="muted">No runs yet. Run a workflow from the Rails console:
+    <code>Harness::Workflow.find(:review_diff).run(input: {...})</code></p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Workflow</th>
+        <th>Status</th>
+        <th>Steps</th>
+        <th>Tokens</th>
+        <th>Cost (USD)</th>
+        <th>Duration</th>
+        <th>Created</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @runs.each do |run| %>
+        <tr>
+          <td><%= run.id %></td>
+          <td><%= run.workflow_slug %></td>
+          <td>
+            <span class="pill pill-<%= run.status == 'succeeded' ? 'ok' : (run.status == 'failed' ? 'fail' : 'run') %>"><%= run.status %></span>
+          </td>
+          <td><%= run.steps.count %></td>
+          <td><%= run.total_tokens %></td>
+          <td>$<%= number_with_precision(run.total_cost_usd || 0, precision: 6) %></td>
+          <td><%= run.duration_ms ? "#{run.duration_ms}ms" : "—" %></td>
+          <td><%= run.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+          <td><%= link_to "Show", harness.run_path(run) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

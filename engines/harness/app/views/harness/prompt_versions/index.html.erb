@@ -1,0 +1,58 @@
+<h1>Prompt versions</h1>
+
+<h2>Code prompts</h2>
+<% if @code_prompts.empty? %>
+  <p class="muted">No code prompts discovered. Add a file under
+    <code>engines/harness/app/prompts/&lt;category&gt;/&lt;slug&gt;/v1.md.erb</code>.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Slug</th>
+        <th>Version</th>
+        <th>Format</th>
+        <th>Path</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @code_prompts.each do |prompt| %>
+        <tr>
+          <td><code><%= prompt[:slug] %></code></td>
+          <td>v<%= prompt[:version] %></td>
+          <td><%= prompt[:format] %></td>
+          <td class="muted"><%= prompt[:path].sub(Harness::Engine.root.to_s + "/", "") %></td>
+          <td><%= link_to "Override", harness.edit_prompt_version_path(slug: prompt[:slug]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>DB overrides</h2>
+<% if @db_overrides.empty? %>
+  <p class="muted">No DB overrides. The resolver falls back to the code version.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Slug</th>
+        <th>Version</th>
+        <th>Format</th>
+        <th>Expires</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @db_overrides.each do |pv| %>
+        <tr>
+          <td><code><%= pv.slug %></code></td>
+          <td>v<%= pv.version %></td>
+          <td><%= pv.format %></td>
+          <td><%= pv.expires_at ? pv.expires_at.strftime("%Y-%m-%d") : "—" %></td>
+          <td class="muted"><%= pv.notes %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
