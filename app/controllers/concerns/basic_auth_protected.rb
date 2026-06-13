@@ -2,7 +2,7 @@ module BasicAuthProtected
   extend ActiveSupport::Concern
 
   included do
-    before_action :authenticate_via_basic!
+    before_action :authenticate_via_basic!, unless: -> { request.format.html? && session[:user_id].present? }
   end
 
   private

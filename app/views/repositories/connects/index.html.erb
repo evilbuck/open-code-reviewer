@@ -1,0 +1,41 @@
+<h1>Connect GitHub repositories</h1>
+<p>Signed in as @<%= current_user.github_login %>. Pick the
+   repositories opencode-reviewer should watch.</p>
+
+<% if @repos.empty? %>
+  <p>No repositories found on GitHub, or an error occurred.
+     <%= link_to "Back", repositories_path %></p>
+<% else %>
+  <%= form_with url: repositories_connect_path,
+                method: :post,
+                local: true,
+                data: { turbo: false } do |f| %>
+    <ul class="repos">
+      <% @repos.each_with_index do |repo, i| %>
+        <li>
+          <%= check_box_tag "repos[#{i}][selected]", "1",
+                            repo[:connected],
+                            id: "repos_#{i}_selected" %>
+          <%= label_tag "repos_#{i}_selected",
+                        "#{repo[:owner]}/#{repo[:name]}" %>
+          <%= hidden_field_tag "repos[#{i}][owner]", repo[:owner] %>
+          <%= hidden_field_tag "repos[#{i}][name]", repo[:name] %>
+          <%= hidden_field_tag "repos[#{i}][default_branch]",
+                               repo[:default_branch] %>
+          <% if repo[:connected] %>
+            <span class="badge">already connected</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <p>
+      <%= submit_tag "Connect selected", class: "primary" %>
+      <%= link_to "Cancel", repositories_path %>
+    </p>
+    <p class="hint">
+      Showing up to <%= @repos.size %> repositories
+      (Octokit default page). <%= link_to "Refresh",
+      repositories_connect_path %>.
+    </p>
+  <% end %>
+<% end %>

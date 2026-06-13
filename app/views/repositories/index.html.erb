@@ -1,5 +1,11 @@
     <h1>Repositories</h1>
 
+    <% if signed_in? %>
+      <p><%= link_to "Connect more repos", repositories_connect_path %></p>
+    <% else %>
+      <p>Sign in with GitHub to connect repositories.</p>
+    <% end %>
+
     <% if @repositories.blank? %>
       <p>No repositories configured.</p>
     <% else %>
@@ -11,11 +17,11 @@
             <% unless repo.reviews.empty? %>
               — <%= pluralize(repo.reviews.size, "review") %>
             <% end %>
-            <%= button_to "Remove", repository_path(repo), method: :delete,
-                  form: { data: { turbo_confirm: "Remove this repo?" } } %>
+            <% if signed_in? && repo.user_id == current_user.id %>
+              <%= button_to "Remove", repository_path(repo), method: :delete,
+                    form: { data: { turbo_confirm: "Remove this repo?" } } %>
+            <% end %>
           </li>
         <% end %>
       </ul>
     <% end %>
-
-    <p><%= link_to "Add repository", new_repository_path %></p>

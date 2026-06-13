@@ -1,4 +1,20 @@
 class GithubClient
+  # Build a client for a User — uses the user's per-user token.
+  # When called with a nil user, returns a client with the
+  # env-fallback token (legacy behavior).
+  def self.for_user(user)
+    new(token: user&.github_access_token)
+  end
+
+  # Build a client for a Repository — uses the per-user token if
+  # the repository has a user, otherwise falls back to
+  # ENV["GITHUB_TOKEN"] for orphan rows (manual-trigger build
+  # legacy data).
+  def self.for_repository(repository)
+    token = repository.user&.github_access_token || ENV["GITHUB_TOKEN"]
+    new(token: token)
+  end
+
   def initialize(token: ENV["GITHUB_TOKEN"], api_endpoint: ENV["GITHUB_API_BASE"])
     @token = token
     @api_endpoint = api_endpoint

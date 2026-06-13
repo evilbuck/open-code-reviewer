@@ -18,6 +18,14 @@ Rails.application.routes.draw do
         as: :auth_callback
   get "/auth/failure", to: "auth/failures#failure", as: :auth_failure
 
+  # Repositories::ConnectsController (Phase 3):
+  # GET /repositories/connect  -> ConnectsController#index
+  # POST /repositories/connect -> ConnectsController#create
+  scope path: "repositories", module: "repositories" do
+    get  "connect", to: "connects#index",  as: :repositories_connect
+    post "connect", to: "connects#create"
+  end
+
   root "pull_requests#index"
   resources :pull_requests, only: [ :index, :create ]
   resources :reviews,       only: [ :index, :show ]
