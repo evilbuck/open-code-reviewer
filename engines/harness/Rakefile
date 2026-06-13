@@ -1,8 +1,20 @@
 require "bundler/setup"
+require "rake/testtask"
 
-APP_RAKEFILE = File.expand_path("test/dummy/Rakefile", __dir__)
-load "rails/tasks/engine.rake"
+# Engine tests load the host app's environment via test_helper.rb
+# (`require_relative "../../../config/environment"`), so no dummy app
+# under test/dummy is needed. Run from the host's bundle context:
+#
+#   bundle exec rake -f engines/harness/Rakefile test
+#
+# (or, from engines/harness, with the host's Gemfile in scope, the same
+# invocation works). This runs the engine's 27 tests against the host's
+# Rails environment.
+Rake::TestTask.new(:test) do |t|
+  t.libs << "test"
+  t.pattern = File.expand_path("test/**/*_test.rb", __dir__)
+  t.verbose = false
+  t.warning = false
+end
 
-load "rails/tasks/statistics.rake"
-
-require "bundler/gem_tasks"
+task default: :test

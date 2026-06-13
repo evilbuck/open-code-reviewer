@@ -37,8 +37,21 @@ without the AR macros — it only changes which module the railtie mixes into
 
 ## Status
 
-`completed` — 2026-06-13. Fix landed in `engines/harness/lib/harness/engine.rb`:
-added an 8-line `initializer "harness.ruby_llm", before: "ruby_llm.active_record"`
-block that calls `RubyLLM.configure { |c| c.use_new_acts_as = true }`. Verified:
-`db:migrate` no longer warns, runner prints `true` for the config flag, all 52
-host tests still pass.
+`completed` — 2026-06-13. Two fixes landed:
+
+1. **RubyLLM `acts_as` deprecation** (Part 1): added an 8-line
+   `initializer "harness.ruby_llm", before: "ruby_llm.active_record"` block
+   to `engines/harness/lib/harness/engine.rb` that calls
+   `RubyLLM.configure { |c| c.use_new_acts_as = true }`.
+2. **Engine test_helper path bug** (Part 2): pre-existing
+   `require_relative "../../config/environment"` resolved to the wrong
+   root, so the 27 engine tests could not be run. Fixed in
+   `engines/harness/test/test_helper.rb` (one more `..`) and replaced
+   the broken `engines/harness/Rakefile` (referenced a non-existent
+   `test/dummy/Rakefile`).
+
+Engine tests now run via
+`bundle exec rake -f engines/harness/Rakefile test` → 27 runs, 76 assertions,
+0 failures. Combined with `bin/rails test` (52 runs, 190 assertions, 0
+failures), the full suite is 79 runs / 266 assertions / 0 failures — matching
+the 2026-06-12 close-out number.

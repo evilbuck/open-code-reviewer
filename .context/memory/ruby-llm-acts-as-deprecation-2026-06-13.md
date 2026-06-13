@@ -1,12 +1,14 @@
 ---
 date: 2026-06-13
-domains: [rails, ruby_llm, gems]
-topics: [deprecation, migration, ruby_llm_1_7, ruby_llm_2_0, acts_as, active_record, railtie, warnings]
+domains: [rails, ruby_llm, gems, engines]
+topics: [deprecation, migration, ruby_llm_1_7, ruby_llm_2_0, acts_as, active_record, railtie, warnings, test_helper, rake]
 related:
   - .context/2026-06-13.ruby-llm-acts-as-deprecation/
   - .context/2026-06-12.ruby-llm-harness/
   - engines/harness/lib/harness/chat.rb
   - engines/harness/lib/harness/engine.rb
+  - engines/harness/test/test_helper.rb
+  - engines/harness/Rakefile
 priority: medium
 status: completed
 subject: 2026-06-13.ruby-llm-acts-as-deprecation
@@ -14,49 +16,36 @@ artifacts:
   - .context/2026-06-13.ruby-llm-acts-as-deprecation/research-ruby-llm-acts-as-deprecation.md
   - .context/2026-06-13.ruby-llm-acts-as-deprecation/index.md
   - engines/harness/lib/harness/engine.rb
+  - engines/harness/test/test_helper.rb
+  - engines/harness/Rakefile
 ---
 
-# Session: RubyLLM legacy `acts_as` deprecation research + fix
+# Session: RubyLLM legacy `acts_as` deprecation fix + engine test runner fix
 
 ## Why
 
-`bin/rails db:migrate` emitted:
+`bin/rails db:migrate` emitted the RubyLLM 1.7+ deprecation warning. While
+researching, found a separate pre-existing bug: the engine's test_helper had a
+broken `require_relative` path, so the 27 engine tests could not be run.
 
-```
-!!! RubyLLM's legacy acts_as API is deprecated and will be removed in RubyLLM 2.0.0.
-Please consult the migration guide at https://rubyllm.com/upgrading-to-1-7/
-```
+## Part 1 — RubyLLM `acts_as` deprecation
 
-Need to know: (a) what is actually deprecated, (b) does our code trigger it, and
-(c) what is the smallest fix to be ready for 2.0.
-
-## Headline findings
+### Headline findings
 
 - The warning comes from `ruby_llm-1.16.0/lib/ruby_llm/railtie.rb:32` and fires
   at Rails boot any time the gem is loaded with ActiveRecord and
-  `config.use_new_acts_as` is left at its default of `false`. It is NOT triggered
-  by any call site in this repo.
-- Host app and engine have **zero** `acts_as_*` calls. The engine's
-  `Harness::Chat` uses the non-AR `RubyLLM.chat(...).with_instructions(...).ask(...)`
-  API (the modern 1.x surface), so it is unaffected.
-- 1.16.0 ships three other deprecation sites (legacy callback names,
-  `create_user_message`); none of them fire for us.
-- At RubyLLM 2.0.0 the legacy railtie branch is removed entirely, so apps that
-  have not opted in will not boot. The one-line fix
-  (`c.use_new_acts_as = true` in an initializer) is safe to set now even
-  without any `acts_as_*` callers — it only changes which module the railtie
-  mixes into `ActiveRecord::Base`.
+  `config.use_new_acts_as` is left at its default of `false`. NOT triggered by
+  any call site in this repo.
+- Host app and engine have **zero** `acts_as_*` calls. `Harness::Chat` uses the
+  modern non-AR API.
+- 1.16.0 has three other deprecation sites (legacy callback names,
+  `create_user_message`); none fire for us.
+- At RubyLLM 2.0.0 the legacy railtie branch is removed entirely.
 
-## Codebase audit results
+### Fix applied
 
-Searched for `acts_as` across the project: no matches.
-- Host `app/models/`: `Repository`, `Review` (etc.) — domain objects, no RubyLLM AR.
-- `engines/harness/lib/harness/`: `Harness::Chat` (modern API), no AR models.
-
-## Fix applied
-
-Added an 8-line initializer block to `engines/harness/lib/harness/engine.rb`,
-placed right after `harness.append_migrations` and before `harness.prompt_loader`:
+`engines/harness/lib/harness/engine.rb` — 8-line initializer block, placed
+right after `harness.append_migrations` and before `harness.prompt_loader`:
 
 ```ruby
 initializer "harness.ruby_llm", before: "ruby_llm.active_record" do
@@ -64,22 +53,59 @@ initializer "harness.ruby_llm", before: "ruby_llm.active_record" do
 end
 ```
 
-The `before:` hook is belt-and-suspenders — the `on_load :active_record`
-deferred callback runs after `ActiveRecord` is loaded, by which time my
-initializer has already set the flag. The `before:` just makes the ordering
-explicit and matches the gem's own initializer name.
+`before:` is belt-and-suspenders — the `on_load :active_record` deferred
+callback runs after `ActiveRecord` is loaded, by which time the flag is
+already set. The hook just makes the ordering explicit.
 
-## Verification (results)
+### Verification (Part 1)
 
 - `bin/rails db:migrate` — completes cleanly, no deprecation line.
 - `bin/rails runner "puts RubyLLM.config.use_new_acts_as"` — prints `true`.
-- `bin/rails test` — 52 runs, 190 assertions, 0 failures (host tests).
-- Engine tests: not runnable in standalone mode due to a pre-existing path bug
-  in `engines/harness/test/test_helper.rb` (`require_relative
-  "../../config/environment"` resolves to `engines/config/environment` — wrong
-  root). Unrelated to this change. My change cannot affect those tests:
-  `chat_test.rb` uses `::RubyLLM.define_singleton_method(:chat, ...)` to mock
-  the chat entry point, which is completely independent of `use_new_acts_as`.
+- `bin/rails test` → 52 runs, 190 assertions, 0 failures.
+
+## Part 2 — Engine test_helper path bug
+
+### What was wrong
+
+`engines/harness/test/test_helper.rb:2` used
+`require_relative "../../config/environment"`. From that file's directory
+(`engines/harness/test/`), that resolves to `engines/config/environment` — a
+non-existent path. The correct resolve is `engines/../../../config/environment`
+→ `<repo>/config/environment` (the host's environment).
+
+The engine's Rakefile was also broken: it set `APP_RAKEFILE` to a
+non-existent `test/dummy/Rakefile` and tried to `load "rails/tasks/engine.rake"`,
+so any `cd engines/harness && bundle exec rake …` invocation aborted with a
+`LoadError`. The file never worked.
+
+### Fix applied
+
+1. `engines/harness/test/test_helper.rb:2` — `"../../config/environment"` →
+   `"../../../config/environment"`.
+2. `engines/harness/Rakefile` — replaced with a minimal `Rake::TestTask`-based
+   file that scopes its pattern to the engine's test dir. No `APP_RAKEFILE` /
+   no dummy app needed: the engine's test_helper loads the host's environment
+   directly, so the engine shares the host's bundle.
+
+### How to run engine tests
+
+```bash
+# from the host directory
+bundle exec rake -f engines/harness/Rakefile test
+# → 27 runs, 76 assertions, 0 failures
+```
+
+(Engine-only; do not prefix with `cd engines/harness &&` — that changes the
+bundle context to the engine's gemspec, which doesn't include `bootsnap` and
+the host's environment can't load. The `-f engines/harness/Rakefile` invocation
+runs from the host's bundle.)
+
+### Verification (Part 2)
+
+- `bundle exec rake -f engines/harness/Rakefile test` → 27 runs, 76 assertions, 0 failures.
+- `bin/rails test` → 52 runs, 190 assertions, 0 failures.
+- Combined: 79 runs, 266 assertions, 0 failures. Matches the 2026-06-12
+  close-out number exactly.
 
 ## What's deliberately out of scope
 
@@ -89,12 +115,12 @@ explicit and matches the gem's own initializer name.
 - Persisting full conversation turns via `acts_as_chat` / `acts_as_message` —
   product decision, not a migration. Harness persists a flat `RunStep` per ask
   and that pattern is fine.
-
-## Open question — left to the user / future session
-
-- Engine test_helper path bug: `engines/harness/test/test_helper.rb:2` uses
-  `require_relative "../../config/environment"`, which from that file resolves
-  to `<repo>/engines/config/environment`. It should resolve to the host's
-  config (`<repo>/config/environment`), i.e. `../../../config/environment` (one
-  more `..`). This is a pre-existing bug — fixing it would let the 27 engine
-  tests run standalone. Not in scope for this change but worth filing.
+- A host-level `rake test:engine` shortcut. Possible future ergonomics; the
+  `rake -f engines/harness/Rakefile test` invocation works fine and was the
+  smaller diff.
+- The engine's `gemspec` does not list `bootsnap` (it shouldn't — bootsnap is a
+  host concern). Anyone who wants `cd engines/harness && bundle exec rake test`
+  to work standalone would need to either add a dummy app under
+  `engines/harness/test/dummy/` (the standard Rails engine pattern) or remove
+  the bootsnap dependency from the host's `config/boot.rb`. Not needed for the
+  current host-coupled engine setup.
