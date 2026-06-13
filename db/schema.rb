@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_13_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_13_000002) do
   create_table "harness_prompt_versions", force: :cascade do |t|
     t.text "body", null: false
     t.datetime "created_at", null: false
@@ -73,5 +73,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_13_000001) do
     t.index ["owner", "name"], name: "index_repositories_on_owner_and_name", unique: true
   end
 
+  create_table "reviews", force: :cascade do |t|
+    t.string "base_sha"
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.datetime "finished_at"
+    t.integer "harness_run_id"
+    t.string "head_sha"
+    t.integer "pr_number", null: false
+    t.string "pr_title"
+    t.string "pr_url"
+    t.integer "repository_id", null: false
+    t.datetime "started_at"
+    t.string "status", default: "pending", null: false
+    t.text "summary"
+    t.datetime "updated_at", null: false
+    t.index ["repository_id", "pr_number", "created_at"], name: "index_reviews_on_repository_id_and_pr_number_and_created_at"
+    t.index ["repository_id"], name: "index_reviews_on_repository_id"
+  end
+
   add_foreign_key "harness_run_steps", "harness_runs", column: "run_id"
+  add_foreign_key "reviews", "repositories"
 end
