@@ -17,6 +17,8 @@ Rails.application.routes.draw do
         constraints: { provider: /github/ },
         as: :auth_callback
   get "/auth/failure", to: "auth/failures#failure", as: :auth_failure
+  # Phase 5: Disconnect — clear token and sign out.
+  delete "/auth/github", to: "sessions#destroy", as: :disconnect_github
 
   # Repositories::ConnectsController (Phase 3):
   # GET /repositories/connect  -> ConnectsController#index

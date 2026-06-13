@@ -17,6 +17,8 @@
       <%= link_to "Harness runs", "/harness/runs" %>
       <% if signed_in? %>
         <span class="current-user">@<%= current_user.github_login %></span>
+        <%= button_to "Disconnect", disconnect_github_path,
+                      method: :delete, class: "disconnect" %>
       <% else %>
         <%= button_to "Sign in with GitHub", "/auth/github",
                       method: :post, class: "sign-in" %>

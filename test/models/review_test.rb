@@ -4,7 +4,7 @@ require "test_helper"
 
 class ReviewTest < ActiveSupport::TestCase
   setup do
-    @repo = Repository.create!(owner: "acme", name: "widget")
+    @repo = Repository.create!(owner: "review-test-#{SecureRandom.hex(4)}", name: "widget")
   end
 
   # -- Validations ----------------------------------------------------------

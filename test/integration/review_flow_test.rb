@@ -211,4 +211,24 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_equal "failed", review.status
     assert_match(/stale/i, review.error_message)
   end
+
+  test "disconnect clears token and signs out" do
+    # Verify signed in state
+    get "/pull_requests"
+    assert_response :success
+    assert @user.reload.github_access_token.present?
+
+    # Disconnect via DELETE /auth/github
+    delete disconnect_github_path
+    assert_redirected_to repositories_path
+    assert_match(/Disconnected/i, flash[:notice])
+
+    # Token should be cleared
+    assert_nil @user.reload.github_access_token
+
+    # Subsequent requests show unauthenticated state
+    get "/repositories/connect"
+    assert_redirected_to repositories_path
+    assert_match(/connect to GitHub/i, flash[:alert].to_s)
+  end
 end

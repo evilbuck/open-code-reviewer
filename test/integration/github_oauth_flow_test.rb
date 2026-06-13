@@ -64,7 +64,7 @@ class GithubOauthFlowTest < ActionDispatch::IntegrationTest
     get repositories_path
     assert_response :ok
     assert_select "span.current-user", /@alice-oauth/
-    assert_select "form[action='/auth/github']", false,
-      "Sign in form must not render when already signed in"
+    assert_select "button.sign-in", false,
+      "Sign in button must not render when already signed in"
   end
 end
