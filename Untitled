@@ -1,0 +1,16 @@
+# Opencode Reviewer
+
+## This project is meant to handle web hooks from github and kick off a job using ActiveJob
+and trigger a code review agent.
+
+## Tech
+
+ruby_llm to handle the model communication.
+
+## Primary Models
+
+- minimax-M3
+- GLM-5.1
+- opus-4.8
+- GPT-5.4
+- qwen-3.6-plus

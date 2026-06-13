@@ -3,12 +3,28 @@
 This file is the entry point for session memory. Newest entries are at the top.
 | Date       | Subject                              | Topics                                                | Status     |
 |------------|--------------------------------------|-------------------------------------------------------|------------|
+| 2026-06-13 | 2026-06-13.github-oauth-connect      | b-phase, plan-phasing, github-oauth, omniauth, multi-user, sessions, partial-unique-index | active     |
 | 2026-06-13 | 2026-06-13.ruby-llm-acts-as-deprecation | ruby_llm_1_7, deprecation, acts_as, railtie        | completed  |
 | 2026-06-13 | 2026-06-12.ruby-llm-harness          | buck-workflow, b-build, phased-plan, manual-trigger   | active     |
 | 2026-06-13 | 2026-06-12.ruby-llm-harness          | b-phase, plan-phasing, manual-trigger, octokit        | active     |
 | 2026-06-12 | 2026-06-12.ruby-llm-harness          | rails-engine, ruby-llm, prompt-registry, workflow     | active     |
 
 ## Subjects
+
+- **2026-06-13.github-oauth-connect** — Multi-user GitHub OAuth flow that
+  replaces the manual `owner`+`name` repo entry. 16 implementation
+  steps, ~31 affected files (17 new + 14 modified). Phased into 5
+  Ralph-ready phases (user model + session foundation → OmniAuth
+  wiring + callback → connect flow → scope existing flows →
+  disconnect + integration verify). All HARD dependencies, no
+  parallel opportunities. Difficulty: 4 medium + 1 easy. See
+  `github-oauth-phasing-2026-06-13.md`. Three plan risks closed
+  during phasing: partial-unique indexes for `repositories.user_id`
+  (works in both SQLite and PostgreSQL), `omniauth-rails_csrf_protection`
+  gem for standard CSRF posture, and Rails 8 AR-encryption key
+  auto-generation (no credentials setup; follow-up). Plan source:
+  `plan-github-oauth-connect.md`; overview:
+  `plan-github-oauth-connect-phases.md`.
 
 - **2026-06-13.ruby-llm-acts-as-deprecation** — RubyLLM 1.7+ railtie warning
   ("legacy acts_as API deprecated, removed in 2.0") fires unconditionally at

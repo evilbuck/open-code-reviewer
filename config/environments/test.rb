@@ -47,7 +47,14 @@ Rails.application.configure do
 
   # Annotate rendered view with file names.
   # config.action_view.annotate_rendered_view_with_filenames = true
-
+  # AR encryption keys for tests — Phase 1 of github-oauth-connect.
+  # Production and dev use auto-generated keys stored in tmp/<env>_encryption_keys.yml;
+  # the test env needs deterministic keys at boot time so the User.encrypts columns
+  # (github_access_token, github_scope) work in unit tests.
+  # These values are not secret — the test DB is wiped between runs.
+  config.active_record.encryption.primary_key = "test_active_record_encryption_primary_key_0001"
+  config.active_record.encryption.deterministic_key = "test_active_record_encryption_deterministic_key_0001"
+  config.active_record.encryption.key_derivation_salt = "test_active_record_encryption_key_derivation_salt_0001"
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
 end

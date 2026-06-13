@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_13_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_13_000004) do
   create_table "harness_prompt_versions", force: :cascade do |t|
     t.text "body", null: false
     t.datetime "created_at", null: false
@@ -70,7 +70,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_13_000002) do
     t.string "name", null: false
     t.string "owner", null: false
     t.datetime "updated_at", null: false
-    t.index ["owner", "name"], name: "index_repositories_on_owner_and_name", unique: true
+    t.integer "user_id"
+    t.index ["owner", "name"], name: "index_repositories_on_owner_name_orphan", unique: true, where: "user_id IS NULL"
+    t.index ["user_id", "owner", "name"], name: "index_repositories_on_user_id_owner_name", unique: true, where: "user_id IS NOT NULL"
+    t.index ["user_id"], name: "index_repositories_on_user_id"
   end
 
   create_table "reviews", force: :cascade do |t|
@@ -92,6 +95,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_13_000002) do
     t.index ["repository_id"], name: "index_reviews_on_repository_id"
   end
 
+  create_table "users", force: :cascade do |t|
+    t.string "avatar_url"
+    t.datetime "connected_at"
+    t.datetime "created_at", null: false
+    t.string "email"
+    t.string "encrypted_github_access_token"
+    t.string "encrypted_github_scope"
+    t.bigint "github_id", null: false
+    t.string "github_login", null: false
+    t.string "name"
+    t.datetime "updated_at", null: false
+    t.index ["github_id"], name: "index_users_on_github_id", unique: true
+  end
+
   add_foreign_key "harness_run_steps", "harness_runs", column: "run_id"
+  add_foreign_key "repositories", "users"
   add_foreign_key "reviews", "repositories"
 end

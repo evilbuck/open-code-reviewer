@@ -1,0 +1,7 @@
+one:
+  github_id: 1001
+  github_login: alice
+  name: Alice
+  email: alice@example.com
+  avatar_url: https://avatars.githubusercontent.com/u/1001
+  connected_at: <%= 1.day.ago %>
