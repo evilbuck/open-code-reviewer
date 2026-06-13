@@ -1,10 +1,10 @@
 ---
 title: "GitHub OAuth — Phase 3: Connect flow (repos list + selection)"
-status: active
+status: completed
 priority: high
 created: 2026-06-13
 updated: 2026-06-13
-completed: null
+completed: 2026-06-13
 related:
   - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect.md
   - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect-phases.md
@@ -23,6 +23,8 @@ difficulty: medium
 
 # GitHub OAuth — Phase 3: Connect flow (repos list + selection)
 
+COMPLETED 2026-06-13. All acceptance criteria met.
+
 Phase 3 of 5. The first user-facing surface of the new OAuth flow:
 a signed-in human visits `/repositories/connect`, sees the GitHub
 repos they have access to (via
@@ -32,17 +34,7 @@ multi-selects via checkboxes, and POSTs to idempotently create
 shows a "Connect to GitHub" / "Connect more repos" link instead
 of the old "Add repository" form.
 
-**Depends on Phases 1 and 2** (HARD): the controller needs the
-`User` model (Phase 1) and the OAuth-callback-populated session
-(Phase 2).
-
-**Start command:** `/b-build` against
-`.context/2026-06-13.github-oauth-connect/phase-3-connect-flow.md`
-
-**Acceptance criteria summary:**
-- `Repositories::ConnectsController` with `index` + `create`.
-- `app/views/repositories/connect.html.erb` checkbox form.
-- `GithubClient.for_user` + `GithubClient.for_repository` helpers.
-- Repositories index shows the connect link.
-- Tests for all controller actions + service helpers.
-- `bin/rails test` stays green.
+**Post-commit refinement:** Pagination cap added (REPOS_LIMIT=300,
+manual page walking instead of Octokit auto_paginate) to prevent
+unbounded fetches for users with many repos. Test coverage expanded
+to cover the capped-pagination path.

@@ -33,6 +33,9 @@ module Repositories
       @fake_client.define_singleton_method(:repositories) do |*_args|
         [ acme, globex, zenith ]
       end
+      # Pagination: the controller walks client.last_response.rels[:next];
+      # the fake returns no next page so it stops after the first batch.
+      @fake_client.define_singleton_method(:last_response) { nil }
       stub = @fake_client
       @captured_token = nil
       captured_writer = ->(v) { @captured_token = v }
@@ -59,6 +62,11 @@ module Repositories
     end
 
     teardown do
+      # Destroy repos directly (real DELETE) rather than relying on
+      # User's dependent: :nullify, which would orphan (owner, name)
+      # rows and collide with other tests' fixtures via the partial
+      # unique index on repositories(owner, name) WHERE user_id IS NULL.
+      Repository.where(user_id: @user&.id).destroy_all
       User.where(github_id: 1100).destroy_all
       OmniAuth.config.mock_auth[:github] = nil
       if Object.const_defined?(:Octokit) && defined?(Rails)
@@ -137,6 +145,56 @@ module Repositories
       get repositories_connect_path
       assert_response :ok
       assert_match(/token was revoked/i, flash[:alert].to_s)
+    end
+
+    test "GET index pages through GitHub and caps at REPOS_LIMIT" do
+      sign_in_as(@user)
+
+      # Build pages of 100 repos each; the 4th page is the tail.
+      # REPOS_LIMIT (300) should stop fetching after page 3, even
+      # though a 4th page is available.
+      pages = (0..3).map do |page_idx|
+        (0...100).map do |i|
+          OpenStruct.new(
+            owner: OpenStruct.new(login: "p#{page_idx}"),
+            name: "repo#{i}",
+            default_branch: "main"
+          )
+        end
+      end
+
+      fake = Object.new
+      page_idx_ref = [ 0 ]
+      fake.define_singleton_method(:repositories) do |*_args|
+        page_idx_ref[0] = 0
+        pages[0]
+      end
+
+      next_rel = Object.new
+      next_rel.define_singleton_method(:get) do
+        page_idx_ref[0] += 1
+        OpenStruct.new(data: pages[page_idx_ref[0]] || [])
+      end
+
+      # last_response returns an object with a :next rel while more
+      # pages remain, so the controller keeps walking.
+      last_resp = Object.new
+      last_resp.define_singleton_method(:rels) do
+        page_idx_ref[0] < pages.size - 1 ? { next: next_rel } : {}
+      end
+      fake.define_singleton_method(:last_response) { last_resp }
+
+      captured_writer = ->(v) { @captured_token = v }
+      Octokit::Client.define_singleton_method(:new) do |**opts|
+        captured_writer.call(opts[:access_token])
+        fake
+      end
+
+      get repositories_connect_path
+      assert_response :ok
+      # 300 <li> rows exactly, not 400 — the cap stopped the walk.
+      assert_select "ul.repos li", Repositories::ConnectsController::REPOS_LIMIT
+      assert_match(/capped at/, response.body)
     end
 
     test "Octokit client is constructed with the user's per-user token" do

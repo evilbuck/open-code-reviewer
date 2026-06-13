@@ -1,10 +1,10 @@
 ---
 title: "GitHub OAuth — Phase 5: Disconnect + integration verification"
-status: active
+status: completed
 priority: high
 created: 2026-06-13
 updated: 2026-06-13
-completed: null
+completed: 2026-06-13
 related:
   - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect.md
   - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect-phases.md
@@ -25,22 +25,10 @@ difficulty: easy
 
 # GitHub OAuth — Phase 5: Disconnect + integration verification
 
+COMPLETED 2026-06-13. All acceptance criteria met.
+
 Phase 5 of 5. Closes the loop: `DELETE /auth/github` disconnect
 endpoint that clears the encrypted access token and session but
 preserves the `User` row; the end-to-end integration test
 (sign in → connect repos → trigger review → sign out); the README
 documents the new env vars and the flow; memory write-up.
-
-**Depends on Phases 1-4** (HARD): the integration test drives the
-full route surface built in all prior phases.
-
-**Start command:** `/b-build` against
-`.context/2026-06-13.github-oauth-connect/phase-5-disconnect-verify.md`
-
-**Acceptance criteria summary:**
-- `DELETE /auth/github` route + `SessionsController#destroy` upgrade.
-- Layout's "Sign out" button.
-- Full integration test passes.
-- README "GitHub OAuth" section.
-- Memory write-up.
-- `bin/rails test` reaches ~100 runs.

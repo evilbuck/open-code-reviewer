@@ -1,10 +1,10 @@
 ---
 title: "GitHub OAuth — Phase 4: Scope existing flows to current_user"
-status: active
+status: completed
 priority: high
 created: 2026-06-13
 updated: 2026-06-13
-completed: null
+completed: 2026-06-13
 related:
   - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect.md
   - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect-phases.md
@@ -25,6 +25,8 @@ difficulty: medium
 
 # GitHub OAuth — Phase 4: Scope existing flows to current_user
 
+COMPLETED 2026-06-13. All acceptance criteria met.
+
 Phase 4 of 5. Scopes the existing flows to `current_user`:
 `RepositoriesController#index` and `PullRequestsController#index`
 filter by `current_user.repositories`; `RepositoriesController#destroy`
@@ -33,18 +35,3 @@ ownership-checks; `TriggerReviewJob` uses
 fallback for orphans). The existing controller / job / integration
 tests are updated to drive through the new auth model with a
 `sign_in_as(users(:one))` helper.
-
-**Depends on Phases 1, 2, 3** (HARD): the controllers need the
-`current_user` helper (Phase 1), the OAuth session (Phase 2), and
-the connect flow's per-user `Repository` rows (Phase 3).
-
-**Start command:** `/b-build` against
-`.context/2026-06-13.github-oauth-connect/phase-4-scope-existing.md`
-
-**Acceptance criteria summary:**
-- `RepositoriesController#index` / `destroy` scoped.
-- `PullRequestsController` uses `GithubClient.for_repository`.
-- `TriggerReviewJob` uses `GithubClient.for_repository`.
-- `sign_in_as(user)` test helper added.
-- Existing tests pass with the new auth model.
-- `bin/rails test` stays green.

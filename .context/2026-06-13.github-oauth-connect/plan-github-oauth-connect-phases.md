@@ -6,6 +6,9 @@ topics: [phasing, rails, oauth, omniauth, github, multi-user, sessions, reposito
 source_plan: plan-github-oauth-connect.md
 phases: 5
 format: discrete
+memory:
+  - memory/github-oauth-flow-b-save-2026-06-13.md
+  - memory/github-oauth-all-phases-complete-2026-06-13.md
 ---
 
 # Phased Plan: GitHub OAuth Connect + Repo Selection
@@ -31,11 +34,11 @@ format: discrete
 
 | Phase | Status | Difficulty | omp_execution | File |
 |-------|--------|------------|---------------|------|
-| 1: User model + session foundation | pending | medium | none | [phase-1-user-foundation.md](phase-1-user-foundation.md) |
-| 2: OmniAuth wiring + callback | pending | medium | none | [phase-2-omniauth-wiring.md](phase-2-omniauth-wiring.md) |
-| 3: Connect flow (repos list + selection) | pending | medium | none | [phase-3-connect-flow.md](phase-3-connect-flow.md) |
-| 4: Scope existing flows to current_user | pending | medium | none | [phase-4-scope-existing.md](phase-4-scope-existing.md) |
-| 5: Disconnect + integration verification | pending | easy | none | [phase-5-disconnect-verify.md](phase-5-disconnect-verify.md) |
+| 1: User model + session foundation | completed | medium | none | [phase-1-user-foundation.md](phase-1-user-foundation.md) |
+| 2: OmniAuth wiring + callback | completed | medium | none | [phase-2-omniauth-wiring.md](phase-2-omniauth-wiring.md) |
+| 3: Connect flow (repos list + selection) | completed | medium | none | [phase-3-connect-flow.md](phase-3-connect-flow.md) |
+| 4: Scope existing flows to current_user | completed | medium | none | [phase-4-scope-existing.md](phase-4-scope-existing.md) |
+| 5: Disconnect + integration verification | completed | easy | none | [phase-5-disconnect-verify.md](phase-5-disconnect-verify.md) |
 
 `omp_execution` is `none` for all phases — the user is welcome to add
 `orchestrate` / `workflow` / `goal` on the first turn of any phase by

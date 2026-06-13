@@ -2,7 +2,12 @@
 
 This file is the entry point for session memory. Newest entries are at the top.
 | Date       | Subject                              | Topics                                                | Status     |
+| 2026-06-13 | 2026-06-13.github-oauth-connect | github-oauth, connect-flow, scope-existing-flows, disconnect, integration-testing, all-phases-complete | completed |
 |------------|--------------------------------------|-------------------------------------------------------|------------|
+| 2026-06-13 | 2026-06-13.github-oauth-connect      | github-oauth, omniauth, turbo, cors, oauth-click-fix   | completed  |
+| 2026-06-13 | 2026-06-13.github-oauth-connect      | github-oauth, active-record-encryption, callbacks, redirect-handler | completed  |
+| 2026-06-13 | 2026-06-13.github-oauth-connect      | github-oauth, active-record-encryption, encryption-fix, redirect-handler | completed  |
+| 2026-06-13 | 2026-06-13.github-oauth-connect      | b-save, github-oauth, oauth-flow-complete, server-restart | completed  |
 | 2026-06-13 | 2026-06-13.github-oauth-connect      | b-phase, plan-phasing, github-oauth, omniauth, multi-user, sessions, partial-unique-index | active     |
 | 2026-06-13 | 2026-06-13.ruby-llm-acts-as-deprecation | ruby_llm_1_7, deprecation, acts_as, railtie        | completed  |
 | 2026-06-13 | 2026-06-12.ruby-llm-harness          | buck-workflow, b-build, phased-plan, manual-trigger   | active     |

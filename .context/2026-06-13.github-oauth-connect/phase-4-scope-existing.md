@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 phase: 4
 order: 4
 plan: plan-github-oauth-connect.md
@@ -35,8 +35,10 @@ acceptance_criteria:
   - "[ ] `bin/rails test test/ engines/harness/test/` exits 0; baseline 79 + Phase 2 ~10 + Phase 3 ~6 = ~95 runs preserved; all new tests in this phase pass"
   - "[ ] `bin/rails runner \"puts PullRequestsController.new.send(:index) rescue puts $!.message\"` works (controller loads)"
   - "[ ] No User model change, no migration, no OmniAuth change, no view (other than the index's owner-scoped destroy button from Phase 3) is touched in this phase"
-completed_at: null
-completed_by: null
+completed_at: 2026-06-13
+completed_by: b-build
+memory:
+  - memory/github-oauth-all-phases-complete-2026-06-13.md
 ---
 
 # Phase 4: Scope existing flows to current_user

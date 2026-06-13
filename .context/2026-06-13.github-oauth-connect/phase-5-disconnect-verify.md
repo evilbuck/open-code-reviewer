@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 phase: 5
 order: 5
 plan: plan-github-oauth-connect.md
@@ -35,8 +35,10 @@ acceptance_criteria:
   - "[ ] Memory write-up: `.context/memory/github-oauth-phasing-2026-06-13.md` records the phasing decisions, the partial-unique index approach, the test-only `sign_in_as` pattern, and any open follow-ups (pagination on the connect page, webhook installation, etc.)"
   - "[ ] `.context/memory/index.md` adds an entry for the new memory file with topic `github-oauth` and status `completed` (or `active` if follow-ups remain)"
   - "[ ] No model change, no migration, no OmniAuth change, no new controller (other than the existing sessions#destroy upgrade), no new view (other than the layout's Sign out button) is touched in this phase"
-completed_at: null
-completed_by: null
+completed_at: 2026-06-13
+completed_by: b-build
+memory:
+  - memory/github-oauth-all-phases-complete-2026-06-13.md
 ---
 
 # Phase 5: Disconnect + integration verification

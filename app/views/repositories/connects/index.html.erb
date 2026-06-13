@@ -33,9 +33,8 @@
       <%= link_to "Cancel", repositories_path %>
     </p>
     <p class="hint">
-      Showing up to <%= @repos.size %> repositories
-      (Octokit default page). <%= link_to "Refresh",
-      repositories_connect_path %>.
+      Showing <%= @repos.size %> repositor<%= @repos.size == 1 ? "y" : "ies" %><%= " (capped at #{Repositories::ConnectsController::REPOS_LIMIT})" if @capped %>.
+      <%= link_to "Refresh", repositories_connect_path %>.
     </p>
   <% end %>
 <% end %>

@@ -1,7 +1,13 @@
----
-status: active
+status: completed
+completed_at: 2026-06-13
 date: 2026-06-13
 subject: 2026-06-13.github-oauth-connect
+memory:
+  - memory/github-oauth-flow-b-save-2026-06-13.md
+  - memory/github-oauth-callback-encryption-failure-2026-06-13.md
+  - memory/github-oauth-callback-encryption-fixed-2026-06-13.md
+  - memory/github-oauth-click-fix-2026-06-13.md
+  - memory/github-oauth-all-phases-complete-2026-06-13.md
 ---
 
 # Subject: GitHub OAuth + repo connection
@@ -30,11 +36,9 @@ Five sequential phases; every phase is HARD-dependent on the prior.
 
 | # | Phase | Difficulty | Status |
 |---|-------|------------|--------|
-| 1 | User model + session foundation | medium | pending |
-| 2 | OmniAuth wiring + callback | medium | pending |
-| 3 | Connect flow (repos list + selection) | medium | pending |
-| 4 | Scope existing flows to current_user | medium | pending |
-| 5 | Disconnect + integration verification | easy | pending |
+| 3 | Connect flow (repos list + selection) | medium | completed |
+| 4 | Scope existing flows to current_user | medium | completed |
+| 5 | Disconnect + integration verification | easy | completed |
 
 Phase files: [phase-1](phase-1-user-foundation.md), [phase-2](phase-2-omniauth-wiring.md),
 [phase-3](phase-3-connect-flow.md), [phase-4](phase-4-scope-existing.md),

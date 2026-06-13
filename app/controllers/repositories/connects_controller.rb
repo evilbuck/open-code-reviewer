@@ -2,9 +2,13 @@ module Repositories
   class ConnectsController < ApplicationController
     before_action :require_github_identity!
 
-    # Cap the GitHub repos list at the default page size; the
-    # view notes this. Pagination is a follow-up.
-    GITHUB_REPOS_PAGE = 30
+    # Cap the GitHub repos list at a hard limit so the connect
+    # page never fetches an unbounded number of pages. We page
+    # GitHub manually (max PER_PAGE per request) and stop once we
+    # hit the cap, rather than relying on Octokit's auto_paginate
+    # which would walk every page.
+    REPOS_LIMIT = 300
+    REPOS_PER_PAGE = 100
 
     def index
       client = Octokit::Client.new(access_token: current_user.github_access_token)
@@ -15,7 +19,7 @@ module Repositories
                          .map { |o, n| [ o, n ] }
                          .to_set
 
-      @repos = github_repos.first(GITHUB_REPOS_PAGE).map do |gr|
+      @repos = github_repos.map do |gr|
         {
           owner: gr.owner.login,
           name: gr.name,
@@ -23,6 +27,7 @@ module Repositories
           connected: connected_keys.include?([ gr.owner.login, gr.name ])
         }
       end
+      @capped = github_repos.size >= REPOS_LIMIT
     ensure
       @captured_token ||= client.access_token if client.respond_to?(:access_token)
     end
@@ -62,8 +67,19 @@ module Repositories
 
     private
 
+    # Fetch up to REPOS_LIMIT of the user's repositories, paging
+    # through GitHub REPOS_PER_PAGE at a time and stopping early
+    # once the cap is reached. We drive pagination manually
+    # (instead of Octokit's auto_paginate) so we never request
+    # more pages than the cap requires.
     def safe_github_repos(client)
-      client.repositories
+      collected = client.repositories(nil, per_page: REPOS_PER_PAGE)
+      collected = collected.to_a
+      while collected.size < REPOS_LIMIT &&
+            client.last_response&.rels&.dig(:next)
+        collected.concat(client.last_response.rels[:next].get.data.to_a)
+      end
+      collected.first(REPOS_LIMIT)
     rescue Octokit::Unauthorized
       flash.now[:alert] = "Your GitHub token was revoked or expired. " \
                           "Please sign in again."

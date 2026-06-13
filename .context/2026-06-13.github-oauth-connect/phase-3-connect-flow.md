@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 phase: 3
 order: 3
 plan: plan-github-oauth-connect.md
@@ -35,8 +35,10 @@ acceptance_criteria:
   - "[ ] `bin/rails test test/ engines/harness/test/` exits 0; baseline 79 + Phase 2 ~10 = ~89 runs preserved; new tests in this phase pass"
   - "[ ] `bin/rails runner \"puts Repositories::ConnectsController.inspect\"` works (controller loads without raising)"
   - "[ ] No OmniAuth strategy change, no User model change, no migration, no job change in this phase"
-completed_at: null
-completed_by: null
+completed_at: 2026-06-13
+completed_by: b-build
+memory:
+  - memory/github-oauth-all-phases-complete-2026-06-13.md
 ---
 
 # Phase 3: Connect flow (repos list + selection)

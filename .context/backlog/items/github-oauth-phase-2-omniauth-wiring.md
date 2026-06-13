@@ -1,11 +1,23 @@
 ---
 title: "GitHub OAuth — Phase 2: OmniAuth wiring + callback"
-status: active
+status: completed
 priority: high
 created: 2026-06-13
 updated: 2026-06-13
-completed: null
+completed: 2026-06-13
 related:
+  - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect.md
+  - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect-phases.md
+  - .context/2026-06-13.github-oauth-connect/phase-2-omniauth-wiring.md
+  - Gemfile
+  - config/initializers/omniauth.rb
+  - config/initializers/filter_parameter_logging.rb
+  - config/routes.rb
+  - app/controllers/auth/callbacks_controller.rb
+  - app/controllers/auth/failures_controller.rb
+  - app/views/layouts/application.html.erb
+  - test/controllers/auth/callbacks_controller_test.rb
+  - test/integration/github_oauth_flow_test.rb
   - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect.md
   - .context/2026-06-13.github-oauth-connect/plan-github-oauth-connect-phases.md
   - .context/2026-06-13.github-oauth-connect/phase-2-omniauth-wiring.md

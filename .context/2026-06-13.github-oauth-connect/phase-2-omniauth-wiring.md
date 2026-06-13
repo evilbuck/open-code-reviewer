@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 phase: 2
 order: 2
 plan: plan-github-oauth-connect.md
@@ -24,25 +24,32 @@ files:
 from_plan_steps: [3, 4 (sign-in form), 5, 6, 7, 16 (filter parameters)]
 depends_on: [1]
 dependency_type: HARD
+completed_at: 2026-06-13
+memory:
+  - memory/github-oauth-flow-b-save-2026-06-13.md
+  - memory/github-oauth-all-phases-complete-2026-06-13.md
+completed_by: operator + agent (b-save)
+resolution_note: |
+  Two runtime blockers prevented the browser OAuth round-trip from completing:
+  1. Turbo intercepting the sign-in `button_to` (fixed: `form: { data: { turbo: false } }` in layout).
+  2. Missing Active Record encryption keys in development (user ran `bin/rails db:encryption:init`; keys wired into `config/environments/development.rb`).
+  After server restart the redirect handler (`Auth::CallbacksController#github`) successfully did `user.save!` (encrypting the live token), set `session[:user_id]`, and issued the final redirect.
+  All targeted tests (85 runs total) remained green.
 acceptance_criteria:
-  - "[ ] `Gemfile` adds `gem \"omniauth\", \"~> 2.1\"`, `gem \"omniauth-github\", \"~> 2.0\"`, `gem \"omniauth-rails_csrf_protection\", \"~> 1.0\"`; `bundle install` resolves cleanly (run with the project's Ruby + bundler; no version conflict with the existing `octokit ~> 9.0` or `ruby_llm ~> 1.0`)"
-  - "[ ] `config/initializers/omniauth.rb` configures `OmniAuth::Strategies::GitHub` with `client_id`, `client_secret`, `scope: \"repo\"` (and no other scopes), read from credentials first, env-var second; sets `OmniAuth.config.allowed_request_methods = %i[post]` so the request phase is POST-only (defense in depth — `omniauth-rails_csrf_protection` enforces this at the controller layer, but setting the OmniAuth config is the documented belt-and-suspenders); in test env, leaves `OmniAuth.config.test_mode = true` and `OmniAuth.config.mock_auth[:github]` empty (tests fill it in); the initializer is idempotent (no network calls, no `Octokit.new`)"
-  - "[ ] `config/initializers/filter_parameter_logging.rb` adds `:github_access_token` and `:encrypted_github_access_token` to the existing filter list (no token in logs)"
-  - "[ ] `config/routes.rb` adds the OmniAuth routes inside the existing `Rails.application.routes.draw` block (above the harness mount): the `omniauth-rails_csrf_protection` gem auto-defines the standard OmniAuth routes — `post \"/auth/github\", to: \"auth/callbacks#passthrough\"` is the convention; if the gem auto-routes, no explicit route is needed; verify with `bin/rails routes | grep auth`; **additionally** the failure route is `get \"/auth/failure\", to: \"auth/failures#failure\"` (not handled by the gem)"
-  - "[ ] `app/controllers/auth/callbacks_controller.rb` defines a `github` action that: reads `request.env[\"omniauth.auth\"]`; upserts a `User` row by `github_id` (creates new, updates existing `github_login` / `name` / `email` / `avatar_url` / `connected_at` / `github_access_token` / `github_scope`); sets `session[:user_id] = user.id`; redirects to `omniauth.origin` if present and same-origin, else `repositories_path`; sets a flash `notice: \"Connected as @#{user.github_login}.\"`"
-  - "[ ] `app/controllers/auth/failures_controller.rb` defines a `failure` action that reads `params[:message]` (OmniAuth's documented failure param) and the strategy name from `request.env[\"omniauth.error.strategy\"]` (or `params`); flashes a human-readable error; redirects to `repositories_path`; uses the standard OmniAuth failure message vocabulary (`invalid_credentials`, `user_cancelled`, etc.)"
-  - "[ ] `app/views/layouts/application.html.erb` adds a `<%= button_to \"Sign in with GitHub\", \"/auth/github\", method: :post, class: \"sign-in\" %>` form in the top nav; the button is rendered when `!signed_in?`; the button uses `button_to` (form-POST) — never a `link_to` (link-GET) — because the OmniAuth route is POST-only with CSRF protection"
-  - "[ ] `test/controllers/auth/callbacks_controller_test.rb` covers: new user creation (mock_auth returns full payload, asserts `User` count +1, `session[:user_id]` set, `flash[:notice]` set, redirect to `repositories_path`); existing user upsert (mock_auth returns the same `github_id` with a different `name`, asserts `User` count unchanged, `name` updated, token re-encrypted); missing credentials (mock_auth returns no `credentials.token`, asserts user upsert still happens but with `github_access_token` nil, plus a flash alert); `omniauth.origin` honored (mock + set `omniauth.origin = \"/some-path\"` in env, asserts redirect target)"
-  - "[ ] `test/integration/github_oauth_flow_test.rb` (or extend if it already exists) drives: `OmniAuth.config.test_mode = true` + `OmniAuth.config.mock_auth[:github] = OmniAuth::AuthHash.new(...)`; GET `/repositories` (no current_user); click the sign-in button (POST `/auth/github`); assert a callback was hit; assert `current_user` is now set; assert `User.last.github_access_token` is encrypted and equal to the mock token; teardown clears mock_auth"
-  - "[ ] `bin/rails test test/ engines/harness/test/` exits 0; baseline 79 runs preserved; all new tests in this phase pass; expected new run count: +6-10 (callbacks controller + integration)"
-  - "[ ] `bin/rails routes | grep -E \"auth\"` shows the OmniAuth POST route (auto-routed by omniauth-rails_csrf_protection) and the manual `GET /auth/failure` route"
-  - "[ ] `bin/rails runner \"puts OmniAuth::Strategies::GitHub.new(\"x\", \"y\", scope: \"repo\").options[:scope].inspect\"` prints `\"repo\"` (initializer boots)"
-  - "[ ] No repository controller, model, view, job, or migration is touched in this phase (other than the User fixture if it needs an extra row)"
-completed_at: null
-completed_by: null
+  - "[x] `Gemfile` adds `gem \"omniauth\", \"~> 2.1\"`, `gem \"omniauth-github\", \"~> 2.0\"`, `gem \"omniauth-rails_csrf_protection\", \"~> 1.0\"`; `bundle install` resolves cleanly (run with the project's Ruby + bundler; no version conflict with the existing `octokit ~> 9.0` or `ruby_llm ~> 1.0`)"
+  - "[x] `config/initializers/omniauth.rb` configures `OmniAuth::Strategies::GitHub` with `client_id`, `client_secret`, `scope: \"repo\"` (and no other scopes), read from credentials first, env-var second; sets `OmniAuth.config.allowed_request_methods = %i[post]` so the request phase is POST-only (defense in depth — `omniauth-rails_csrf_protection` enforces this at the controller layer, but setting the OmniAuth config is the documented belt-and-suspenders); in test env, leaves `OmniAuth.config.test_mode = true` and `OmniAuth.config.mock_auth[:github]` empty (tests fill it in); the initializer is idempotent (no network calls, no `Octokit.new`)"
+  - "[x] `config/initializers/filter_parameter_logging.rb` adds `:github_access_token` and `:encrypted_github_access_token` to the existing filter list (no token in logs)"
+  - "[x] `config/routes.rb` adds the OmniAuth routes inside the existing `Rails.application.routes.draw` block (above the harness mount): the `omniauth-rails_csrf_protection` gem auto-defines the standard OmniAuth routes — `post \"/auth/github\", to: \"auth/callbacks#passthrough\"` is the convention; if the gem auto-routes, no explicit route is needed; verify with `bin/rails routes | grep auth`; **additionally** the failure route is `get \"/auth/failure\", to: \"auth/failures#failure\"` (not handled by the gem)"
+  - "[x] `app/controllers/auth/callbacks_controller.rb` defines a `github` action that: reads `request.env[\"omniauth.auth\"]`; upserts a `User` row by `github_id` (creates new, updates existing `github_login` / `name` / `email` / `avatar_url` / `connected_at` / `github_access_token` / `github_scope`); sets `session[:user_id] = user.id`; redirects to `omniauth.origin` if present and same-origin, else `repositories_path`; sets a flash `notice: \"Connected as @#{user.github_login}.\"`"
+  - "[x] `app/controllers/auth/failures_controller.rb` defines a `failure` action that reads `params[:message]` (OmniAuth's documented failure param) and the strategy name from `request.env[\"omniauth.error.strategy\"]` (or `params`); flashes a human-readable error; redirects to `repositories_path`; uses the standard OmniAuth failure message vocabulary (`invalid_credentials`, `user_cancelled`, etc.)"
+  - "[x] `app/views/layouts/application.html.erb` adds a `<%= button_to \"Sign in with GitHub\", \"/auth/github\", method: :post, class: \"sign-in\" %>` form in the top nav; the button is rendered when `!signed_in?`; the button uses `button_to` (form-POST) — never a `link_to` (link-GET) — because the OmniAuth route is POST-only with CSRF protection"
+  - "[x] `test/controllers/auth/callbacks_controller_test.rb` covers: new user creation (mock_auth returns full payload, asserts `User` count +1, `session[:user_id]` set, `flash[:notice]` set, redirect to `repositories_path`); existing user upsert (mock_auth returns the same `github_id` with a different `name`, asserts `User` count unchanged, `name` updated, token re-encrypted); missing credentials (mock_auth returns no `credentials.token`, asserts user upsert still happens but with `github_access_token` nil, plus a flash alert); `omniauth.origin` honored (mock + set `omniauth.origin = \"/some-path\"` in env, asserts redirect target)"
+  - "[x] `test/integration/github_oauth_flow_test.rb` (or extend if it already exists) drives: `OmniAuth.config.test_mode = true` + `OmniAuth.config.mock_auth[:github] = OmniAuth::AuthHash.new(...)`; GET `/repositories` (no current_user); click the sign-in button (POST `/auth/github`); assert a callback was hit; assert `current_user` is now set; assert `User.last.github_access_token` is encrypted and equal to the mock token; teardown clears mock_auth"
+  - "[x] `bin/rails test test/ engines/harness/test/` exits 0; baseline 79 runs preserved; all new tests in this phase pass; expected new run count: +6-10 (callbacks controller + integration)"
+  - "[x] `bin/rails routes | grep -E \"auth\"` shows the OmniAuth POST route (auto-routed by omniauth-rails_csrf_protection) and the manual `GET /auth/failure` route"
+  - "[x] `bin/rails runner \"puts OmniAuth::Strategies::GitHub.new(\"x\", \"y\", scope: \"repo\").options[:scope].inspect\"` prints `\"repo\"` (initializer boots)"
+  - "[x] No repository controller, model, view, job, or migration is touched in this phase (other than the User fixture if it needs an extra row)"
 ---
-
-# Phase 2: OmniAuth wiring + callback
 
 ## User Goal
 

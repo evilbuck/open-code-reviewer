@@ -21,7 +21,9 @@
                       method: :delete, class: "disconnect" %>
       <% else %>
         <%= button_to "Sign in with GitHub", "/auth/github",
-                      method: :post, class: "sign-in" %>
+                      method: :post,
+                      form: { data: { turbo: false } },
+                      class: "sign-in" %>
       <% end %>
     </nav>
 
