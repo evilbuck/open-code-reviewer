@@ -25,6 +25,17 @@ module Harness
       end
     end
 
+    # RubyLLM 1.7+ has two AR-integration paths: the new association-based
+    # `acts_as_*` macros (default in 2.0) and the legacy string-class macros.
+    # The railtie's `ruby_llm.active_record` initializer branches on
+    # `config.use_new_acts_as` and warns at every boot when the legacy path
+    # is selected. Set the flag here so the warning stops and we are
+    # forward-compatible with 2.0. This engine does not use the AR macros
+    # itself; the flag is safe to set regardless.
+    initializer "harness.ruby_llm", before: "ruby_llm.active_record" do
+      RubyLLM.configure { |c| c.use_new_acts_as = true }
+    end
+
     # Code prompts under app/prompts/ get discovered by Harness::Prompt::Loader
     # at boot. The path is the engine's own app/prompts, but host apps can
     # add additional paths via Harness.config.prompt_paths.
