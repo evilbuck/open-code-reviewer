@@ -5,7 +5,10 @@ backing file in `items/<slug>.md`. Archive lives in `archive/`.
 
 ## Active
 
-*(none — all signed-off work is complete)*
+- [ ] [Add invariant spec over `Harness::Config::PROVIDER_KEYS`](items/llm-credential-adapter-providers-invariant.md) — created 2026-06-13 from `b-review` warning #1.
+- [ ] [Document `after_initialize` boot ordering in `config/initializers/harness.rb`](items/llm-credential-adapter-initializer-doc.md) — created 2026-06-13 from `b-review` warning #2.
+- [ ] [Split `github_client.rb` diff-format fix into its own commit](items/github-client-diff-format-commit.md) — created 2026-06-13 from `b-review` warning #4.
+- [ ] [Register `zai-coding-plan` as a RubyLLM provider](items/llm-zai-coding-plan-provider.md) — created 2026-06-13 from latent bug flagged in `b-review`.
 
 ## Recently completed
 

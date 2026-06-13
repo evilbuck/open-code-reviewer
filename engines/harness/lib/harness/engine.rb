@@ -36,6 +36,16 @@ module Harness
       RubyLLM.configure { |c| c.use_new_acts_as = true }
     end
 
+    # The harness ships its own Anthropic-compatible provider class for
+    # MiniMax (engines/harness/lib/harness/providers/minimax.rb). Register
+    # it with RubyLLM at boot so workflows can address it as
+    # `provider: :minimax` and `Harness::Chat` can resolve it through
+    # `RubyLLM::Provider.resolve(:minimax)`.
+    initializer "harness.minimax_provider" do
+      require "harness/providers/minimax"
+      RubyLLM::Provider.register :minimax, Harness::Providers::Minimax
+    end
+
     # Code prompts under app/prompts/ get discovered by Harness::Prompt::Loader
     # at boot. The path is the engine's own app/prompts, but host apps can
     # add additional paths via Harness.config.prompt_paths.

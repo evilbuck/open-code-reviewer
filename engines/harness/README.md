@@ -85,17 +85,34 @@ cd engines/harness && bundle exec rake test
 
 ## Configuration
 
-Provider API keys are read from ENV. Custom base URLs for the
-OpenAI-compatible providers are also read from ENV.
+Provider API keys are read from ENV (or from `Rails.application.credentials.llm`
+when the host's `Credentials::RailsCredentials` adapter is wired — see
+`docs/agents/llm-credential-adapter.md`). Custom base URLs for compatible
+providers are also read.
 
-| Provider        | Key ENV                  | Base URL ENV                |
-|-----------------|--------------------------|------------------------------|
-| openai          | `OPENAI_API_KEY`         | (default OpenAI)             |
-| xai             | `XAI_API_KEY`            | `XAI_API_BASE`               |
-| minimax         | `MINIMAX_API_KEY`        | `MINIMAX_API_BASE`           |
-| openrouter      | `OPENROUTER_API_KEY`     | (default OpenRouter)         |
-| zai-coding-plan | `ZAI_API_KEY`            | `ZAI_API_BASE`               |
+| Provider        | Key ENV                  | Base URL ENV / default                                 | Adapter       |
+|-----------------|--------------------------|---------------------------------------------------------|---------------|
+| openai          | `OPENAI_API_KEY`         | (default OpenAI)                                        | OpenAI        |
+| xai             | `XAI_API_KEY`            | `XAI_API_BASE`                                          | OpenAI-compat |
+| minimax         | `MINIMAX_API_KEY`        | `MINIMAX_API_BASE` (default `https://api.minimax.io`)  | Anthropic-compat |
+| openrouter      | `OPENROUTER_API_KEY`     | (default OpenRouter)                                   | OpenRouter    |
+| zai-coding-plan | `ZAI_API_KEY`            | `ZAI_API_BASE`                                          | OpenAI-compat |
 
+### minimax (Anthropic-compatible)
+
+MiniMax exposes an Anthropic-shaped API
+([docs](https://platform.minimax.io/docs/api-reference/text-anthropic-api)).
+The harness ships a tiny provider class —
+`Harness::Providers::Minimax` — that subclasses `RubyLLM::Providers::Anthropic`
+and overrides `api_base` + `headers` to point at MiniMax. It is registered
+with RubyLLM at boot (`Harness::Engine`'s `harness.minimax_provider`
+initializer) so workflows can address it directly:
+
+```ruby
+Harness::Workflow.define :review_diff do
+  step :summarize, uses: "review.summary", model: "minimax/MiniMax-Text-01"
+end
+```
 ## Future
 
 - Tool / function calling registry (phase 2)

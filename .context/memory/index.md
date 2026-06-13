@@ -2,7 +2,7 @@
 
 This file is the entry point for session memory. Newest entries are at the top.
 | Date       | Subject                              | Topics                                                | Status     |
-| 2026-06-13 | 2026-06-13.github-oauth-connect | github-oauth, connect-flow, scope-existing-flows, disconnect, integration-testing, all-phases-complete | completed |
+| 2026-06-13 | 2026-06-13.llm-credential-adapter    | b-save, b-review, openai-api-key, review-checkpoint, follow-ups | completed |
 |------------|--------------------------------------|-------------------------------------------------------|------------|
 | 2026-06-13 | 2026-06-13.github-oauth-connect      | github-oauth, omniauth, turbo, cors, oauth-click-fix   | completed  |
 | 2026-06-13 | 2026-06-13.github-oauth-connect      | github-oauth, active-record-encryption, callbacks, redirect-handler | completed  |
@@ -15,6 +15,21 @@ This file is the entry point for session memory. Newest entries are at the top.
 | 2026-06-12 | 2026-06-12.ruby-llm-harness          | rails-engine, ruby-llm, prompt-registry, workflow     | active     |
 
 ## Subjects
+
+- **2026-06-13.llm-credential-adapter** — Fixed OpenAI API key errors on
+  review jobs by adding a swappable credential adapter. Engine (OSS) exposes
+  `Harness.config.credentials_provider` + `configure_ruby_llm!`; host
+  (proprietary) owns `Credentials::Base` + `Credentials::RailsCredentials`
+  under `app/credentials/`, wired at boot via `config/initializers/harness.rb`.
+  Future multi-tenant encrypted-DB adapter subclasses `Credentials::Base` and
+  swaps in via the initializer — no engine change. 95 tests green; boot
+  smoke confirmed `RubyLLM.config.openai_api_key` populated from credentials.
+  See `llm-credential-adapter-2026-06-13.md` and
+  `docs/agents/llm-credential-adapter.md`.
+  Reviewed 2026-06-13: pass with warnings (no blocking issues). 4 follow-ups
+  parked in `.context/backlog/items/llm-credential-adapter-*.md` plus a
+  latent zai-coding-plan provider registration bug. See
+  `llm-credential-adapter-b-save-2026-06-13.md`.
 
 - **2026-06-13.github-oauth-connect** — Multi-user GitHub OAuth flow that
   replaces the manual `owner`+`name` repo entry. 16 implementation
