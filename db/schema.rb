@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_12_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_13_000001) do
   create_table "harness_prompt_versions", force: :cascade do |t|
     t.text "body", null: false
     t.datetime "created_at", null: false
@@ -62,6 +62,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_12_000003) do
     t.index ["created_at"], name: "index_harness_runs_on_created_at"
     t.index ["status"], name: "index_harness_runs_on_status"
     t.index ["workflow_slug"], name: "index_harness_runs_on_workflow_slug"
+  end
+
+  create_table "repositories", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "default_branch", default: "main", null: false
+    t.string "name", null: false
+    t.string "owner", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner", "name"], name: "index_repositories_on_owner_and_name", unique: true
   end
 
   add_foreign_key "harness_run_steps", "harness_runs", column: "run_id"
