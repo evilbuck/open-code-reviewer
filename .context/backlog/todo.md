@@ -4,8 +4,7 @@ Items here are pickup-able units of work. Linked checkboxes reference the
 backing file in `items/<slug>.md`. Archive lives in `archive/`.
 
 ## Active
-
-(none currently)
+- [ ] [Manual Trigger Interface](items/manual-trigger-interface.md) — host-app consumer of the harness; 5 phases, all pending. Started 2026-06-13.
 
 ## Recently completed
 
