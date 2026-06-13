@@ -1,3 +1,5 @@
+require "ostruct"
+
 class GithubClient
   # Build a client for a User — uses the user's per-user token.
   # When called with a nil user, returns a client with the
@@ -29,7 +31,9 @@ class GithubClient
   end
 
   def pull_request_diff(repository, number)
-    client.patch(repository.full_name, number)
+    # Octokit returns the raw unified diff as a String when the
+    # diff media type is requested. GET repos/:owner/:repo/pulls/:number.
+    client.pull_request(repository.full_name, number, accept: "application/vnd.github.v3.diff")
   end
 
   def ping(repository)

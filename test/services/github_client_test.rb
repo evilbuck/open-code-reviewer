@@ -2,9 +2,9 @@
 
 # Contract for Octokit test doubles used in this file:
 #   - pull_requests(repo, state:) returns Array of Hash-like objects with keys:
-#     number, title, html_url, head: { sha: "..." }, base: { sha: "..." }
 #   - pull_request(repo, number) returns a single such Hash
-#   - patch(repo, number) returns a raw String diff
+#   - pull_request(repo, number, accept: "...diff") returns the raw
+#     String diff when the diff media type is requested
 #   - repository(repo) returns any truthy value (content of ping response irrelevant)
 
 require "test_helper"
@@ -68,7 +68,9 @@ class GithubClientTest < ActiveSupport::TestCase
 
   test "pull_request_diff returns raw diff string" do
     client = GithubClient.new(token: "x")
-    stub_octokit(double_with(patch: "@@ -1 +1 @@
+    # Octokit returns the diff when the diff accept-header is set;
+    # the same pull_request method is used, just with a media type.
+    stub_octokit(double_with(pull_request: "@@ -1 +1 @@
 -old
 +new
 "))
