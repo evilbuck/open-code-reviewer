@@ -42,6 +42,14 @@ gem "ruby_llm", "~> 1.0"
 gem "image_processing", "~> 1.2"
 gem "octokit", "~> 9.0"
 
+# OAuth — Phase 2 of github-oauth-connect.
+# omniauth is the base; omniauth-github is the GitHub strategy;
+# omniauth-rails_csrf_protection makes the request phase POST-only
+# (the failure route is the only one we add manually).
+gem "omniauth", "~> 2.1"
+gem "omniauth-github", "~> 2.0"
+gem "omniauth-rails_csrf_protection", "~> 1.0"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

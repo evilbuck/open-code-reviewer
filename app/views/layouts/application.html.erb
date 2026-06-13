@@ -15,6 +15,12 @@
       <%= link_to "Reviews", reviews_path %>
       <%= link_to "Repositories", repositories_path %>
       <%= link_to "Harness runs", "/harness/runs" %>
+      <% if signed_in? %>
+        <span class="current-user">@<%= current_user.github_login %></span>
+      <% else %>
+        <%= button_to "Sign in with GitHub", "/auth/github",
+                      method: :post, class: "sign-in" %>
+      <% end %>
     </nav>
 
     <main>
