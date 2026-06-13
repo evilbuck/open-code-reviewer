@@ -1,0 +1,40 @@
+    <h1>Open Pull Requests</h1>
+
+    <% if @repositories_with_prs.blank? %>
+      <p>No open pull requests found. Add a repository to get started.</p>
+    <% end %>
+
+    <% @repositories_with_prs.each do |repo, prs| %>
+      <h2><%= repo.full_name %></h2>
+      <p><%= pluralize(repo.reviews.size, "review") %> for this repo</p>
+      <table>
+        <thead>
+          <tr>
+            <th>PR</th>
+            <th>Number</th>
+            <th>Head SHA</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% prs.each do |pr| %>
+            <tr>
+              <td><%= link_to pr.title, pr.html_url, target: "_blank", rel: "noopener" %></td>
+              <td>#<%= pr.number %></td>
+              <td><%= pr.head_sha.truncate(10) %></td>
+              <td>
+                <%= form_with url: pull_requests_path, method: :post, local: true do |f| %>
+                  <%= f.hidden_field :"review[repository_id]", value: repo.id %>
+                  <%= f.hidden_field :"review[pr_number]",   value: pr.number %>
+                  <%= f.hidden_field :"review[pr_title]",    value: pr.title %>
+                  <%= f.hidden_field :"review[pr_url]",      value: pr.html_url %>
+                  <%= f.hidden_field :"review[head_sha]",    value: pr.head_sha %>
+                  <%= f.hidden_field :"review[base_sha]",    value: pr.base_sha %>
+                  <%= f.submit "Review" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>

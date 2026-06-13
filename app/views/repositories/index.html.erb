@@ -1,0 +1,21 @@
+    <h1>Repositories</h1>
+
+    <% if @repositories.blank? %>
+      <p>No repositories configured.</p>
+    <% else %>
+      <ul>
+        <% @repositories.each do |repo| %>
+          <li>
+            <strong><%= repo.full_name %></strong>
+            (default: <%= repo.default_branch %>)
+            <% unless repo.reviews.empty? %>
+              — <%= pluralize(repo.reviews.size, "review") %>
+            <% end %>
+            <%= button_to "Remove", repository_path(repo), method: :delete,
+                  form: { data: { turbo_confirm: "Remove this repo?" } } %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <p><%= link_to "Add repository", new_repository_path %></p>

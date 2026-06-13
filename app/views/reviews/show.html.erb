@@ -1,0 +1,44 @@
+    <h1>Review #<%= @review.pr_number %></h1>
+
+    <dl>
+      <dt>Repository</dt>
+      <dd><%= @review.repository.full_name %></dd>
+
+      <dt>PR</dt>
+      <dd><%= link_to @review.pr_title, @review.pr_url, target: "_blank", rel: "noopener" %></dd>
+
+      <dt>Status</dt>
+      <dd><span class="status status-<%= @review.status %>"><%= @review.status %></span></dd>
+
+      <dt>Started</dt>
+      <dd><%= @review.started_at&.to_formatted_s(:short) || "—" %></dd>
+
+      <dt>Finished</dt>
+      <dd><%= @review.finished_at&.to_formatted_s(:short) || "—" %></dd>
+
+      <dt>Duration</dt>
+      <dd>
+        <% if @review.duration_ms %>
+          <%= @review.duration_ms %> ms
+        <% else %>
+          —
+        <% end %>
+      </dd>
+
+      <% if @review.summary.present? %>
+        <dt>Summary</dt>
+        <dd><%= @review.summary %></dd>
+      <% end %>
+
+      <% if @review.error_message.present? %>
+        <dt>Error</dt>
+        <dd><%= @review.error_message %></dd>
+      <% end %>
+
+      <% if @review.harness_run_id.present? %>
+        <dt>Harness Run</dt>
+        <dd><%= link_to "View full run", "/harness/runs/#{@review.harness_run_id}" %></dd>
+      <% end %>
+    </dl>
+
+    <p><%= link_to "← Back to reviews", reviews_path %></p>

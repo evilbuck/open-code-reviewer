@@ -1,0 +1,31 @@
+    <%= form_with model: repository, local: true do |f| %>
+      <% if repository.errors.any? %>
+        <div class="errors">
+          <h2><%= pluralize(repository.errors.count, "error") %> prohibited this repository from being saved:</h2>
+          <ul>
+            <% repository.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= f.label :owner %>
+        <%= f.text_field :owner, required: true %>
+      </div>
+
+      <div>
+        <%= f.label :name %>
+        <%= f.text_field :name, required: true %>
+      </div>
+
+      <div>
+        <%= f.label :default_branch %>
+        <%= f.text_field :default_branch, value: repository.default_branch || "main" %>
+      </div>
+
+      <div>
+        <%= f.submit "Save" %>
+      </div>
+    <% end %>

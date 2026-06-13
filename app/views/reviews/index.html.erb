@@ -1,0 +1,32 @@
+    <h1>Reviews</h1>
+
+    <% if @reviews.blank? %>
+      <p>No reviews yet. Go to <%= link_to "PRs", pull_requests_path %> to start one.</p>
+    <% else %>
+      <table>
+        <thead>
+          <tr>
+            <th>PR</th>
+            <th>Repo</th>
+            <th>Status</th>
+            <th>Started</th>
+            <th>Finished</th>
+            <th>Summary</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @reviews.each do |review| %>
+            <tr>
+              <td><%= link_to "##{review.pr_number}", review_path(review) %></td>
+              <td><%= review.repository.full_name %></td>
+              <td>
+                <span class="status status-<%= review.status %>"><%= review.status %></span>
+              </td>
+              <td><%= review.started_at&.to_formatted_s(:short) || "—" %></td>
+              <td><%= review.finished_at&.to_formatted_s(:short) || "—" %></td>
+              <td><%= truncate(review.summary, length: 100) if review.summary %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
