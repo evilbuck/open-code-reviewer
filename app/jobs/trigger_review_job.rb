@@ -8,12 +8,13 @@ class TriggerReviewJob < ApplicationJob
     review.mark_running!
     repo = review.repository
 
-    pr = GithubClient.new.pull_request(repo, review.pr_number)
+    client = GithubClient.for_repository(repo)
+    pr = client.pull_request(repo, review.pr_number)
     if pr.head_sha != review.head_sha
       raise "stale head_sha: stored=#{review.head_sha} live=#{pr.head_sha}"
     end
 
-    diff = GithubClient.new.pull_request_diff(repo, review.pr_number)
+    diff = client.pull_request_diff(repo, review.pr_number)
     result = Harness::Workflow.find(:review_diff).run(
       input: {
         repo: repo.full_name,

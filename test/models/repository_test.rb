@@ -40,10 +40,11 @@ class RepositoryTest < ActiveSupport::TestCase
   end
 
   test "orphan rows (no user) still enforce unique (owner, name)" do
-    Repository.create!(owner: "acme", name: "widget", user: nil)
+    # Use unique names to avoid collision with other tests
+    Repository.create!(owner: "orphan-test", name: "unique-repo", user: nil)
 
     assert_raises(ActiveRecord::RecordNotUnique, SQLite3::ConstraintException) do
-      Repository.create!(owner: "acme", name: "widget", user: nil)
+      Repository.create!(owner: "orphan-test", name: "unique-repo", user: nil)
     end
   end
 
@@ -65,6 +66,8 @@ class RepositoryTest < ActiveSupport::TestCase
   end
 
   test "ordered scope returns alpha by owner then name" do
+    # Clean slate for this test to avoid pollution from other tests
+    Repository.where(owner: ["zebra", "alpha"]).delete_all
     Repository.create!(owner: "zebra", name: "alpha", user: @alice)
     Repository.create!(owner: "alpha", name: "zebra", user: @alice)
     Repository.create!(owner: "alpha", name: "beta",  user: @alice)

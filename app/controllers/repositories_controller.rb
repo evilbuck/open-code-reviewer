@@ -1,10 +1,10 @@
 class RepositoriesController < ApplicationController
   def index
-    @repositories = Repository.ordered
+    @repositories = current_user ? current_user.repositories.ordered : Repository.none
   end
 
   def destroy
-    repository = Repository.find(params[:id])
+    repository = current_user.repositories.find(params[:id])
     repository.destroy
     flash[:notice] = "Repository removed."
     redirect_to repositories_path

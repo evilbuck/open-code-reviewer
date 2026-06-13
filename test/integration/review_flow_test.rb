@@ -16,7 +16,20 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     Harness::Prompt::Loader.discover!
     Harness::Workflow.reset!
     register_workflow!
-    @repo = Repository.create!(owner: "acme", name: "widget")
+    @user = User.create!(github_id: 8000, github_login: "reviewflow", github_access_token: "gho_review")
+    @repo = Repository.create!(user: @user, owner: "acme", name: "widget")
+    OmniAuth.config.test_mode = true
+    OmniAuth.config.allowed_request_methods = [:post]
+    OmniAuth.config.silence_get_warning = true
+    OmniAuth.config.mock_auth[:github] = OmniAuth::AuthHash.new(
+      provider: "github", uid: "8000",
+      info: { nickname: "reviewflow" },
+      credentials: { token: "gho_review" }
+    )
+    post "/auth/github"
+    while redirect?
+      follow_redirect!
+    end
     stub_github_client
     stub_harness_chat(
       summary_output: "Short summary",

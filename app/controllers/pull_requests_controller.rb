@@ -4,9 +4,9 @@ class PullRequestsController < ApplicationController
   rescue_from Octokit::Error,       with: :handle_github_error
 
   def index
-    repositories = Repository.ordered.includes(:reviews)
+    repositories = current_user ? current_user.repositories.ordered.includes(:reviews) : Repository.none
     @repositories_with_prs = repositories.filter_map do |repo|
-      prs = GithubClient.new.list_open_pull_requests(repo)
+      prs = GithubClient.for_repository(repo).list_open_pull_requests(repo)
       [ repo, prs ] if prs.any?
     end
   end
@@ -20,9 +20,9 @@ class PullRequestsController < ApplicationController
       redirect_to reviews_path
     else
       flash.now[:alert] = @review.errors.full_messages.to_sentence
-      repositories = Repository.ordered.includes(:reviews)
+      repositories = current_user ? current_user.repositories.ordered.includes(:reviews) : Repository.none
       @repositories_with_prs = repositories.filter_map do |repo|
-        prs = GithubClient.new.list_open_pull_requests(repo)
+        prs = GithubClient.for_repository(repo).list_open_pull_requests(repo)
         [ repo, prs ] if prs.any?
       end
       render :index, status: :unprocessable_entity

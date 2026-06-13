@@ -10,8 +10,21 @@ class PullRequestsControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
-    @repo = Repository.create!(owner: "acme", name: "widget")
-    @repo2 = Repository.create!(owner: "globex", name: "gadget")
+    @user = User.create!(github_id: 9000, github_login: "prtest", github_access_token: "gho_pr")
+    @repo = Repository.create!(user: @user, owner: "acme", name: "widget")
+    @repo2 = Repository.create!(user: @user, owner: "globex", name: "gadget")
+    OmniAuth.config.test_mode = true
+    OmniAuth.config.allowed_request_methods = [:post]
+    OmniAuth.config.silence_get_warning = true
+    OmniAuth.config.mock_auth[:github] = OmniAuth::AuthHash.new(
+      provider: "github", uid: "9000",
+      info: { nickname: "prtest" },
+      credentials: { token: "gho_pr" }
+    )
+    post "/auth/github"
+    while redirect?
+      follow_redirect!
+    end
   end
 
   teardown do
