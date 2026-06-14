@@ -29,5 +29,15 @@ module Harness
       assert_equal 3.0, rates[:prompt]
       assert_equal 15.0, rates[:completion]
     end
+
+    test "rates_for returns the right row for :minimax provider" do
+      # Pricing key is the workflow `model:` string verbatim. The
+      # :minimax (Anthropic-compat) provider is the registered provider
+      # for MiniMax, so the key must use the `minimax/` prefix to match.
+      rates = Harness::Pricer.rates_for("minimax/MiniMax-M3")
+      assert_equal 1.0, rates[:prompt]
+      assert_equal 4.0, rates[:completion]
+    end
+
   end
 end

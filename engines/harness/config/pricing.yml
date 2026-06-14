@@ -17,10 +17,7 @@ pricing:
   "xai/grok-3-mini":
     prompt: 0.30
     completion: 0.50
-  "minimax-coding-plan/MiniMax-M2.7-highspeed":
-    prompt: 0.50
-    completion: 2.00
-  "minimax-coding-plan/MiniMax-M3":
+  "minimax/MiniMax-M3":
     prompt: 1.00
     completion: 4.00
   "openrouter/anthropic/claude-sonnet-4":

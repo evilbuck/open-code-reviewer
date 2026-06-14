@@ -94,7 +94,7 @@ providers are also read.
 |-----------------|--------------------------|---------------------------------------------------------|---------------|
 | openai          | `OPENAI_API_KEY`         | (default OpenAI)                                        | OpenAI        |
 | xai             | `XAI_API_KEY`            | `XAI_API_BASE`                                          | OpenAI-compat |
-| minimax         | `MINIMAX_API_KEY`        | `MINIMAX_API_BASE` (default `https://api.minimax.io`)  | Anthropic-compat |
+| minimax         | `MINIMAX_API_KEY`        | `MINIMAX_API_BASE` (default `https://api.minimax.io/anthropic`)  | Anthropic-compat |
 | openrouter      | `OPENROUTER_API_KEY`     | (default OpenRouter)                                   | OpenRouter    |
 | zai-coding-plan | `ZAI_API_KEY`            | `ZAI_API_BASE`                                          | OpenAI-compat |
 

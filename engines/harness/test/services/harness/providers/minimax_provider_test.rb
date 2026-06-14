@@ -29,7 +29,7 @@ module Harness
         assert_equal "2023-06-01", provider.headers["anthropic-version"]
       end
 
-      test "defaults api_base to https://api.minimax.io when unset" do
+      test "defaults api_base to https://api.minimax.io/anthropic when unset" do
         RubyLLM.configure do |c|
           c.minimax_api_key = "minimax-test-key"
           c.minimax_api_base = nil
@@ -37,7 +37,7 @@ module Harness
 
         provider = RubyLLM::Provider.resolve(:minimax).new(RubyLLM.config)
 
-        assert_equal "https://api.minimax.io", provider.api_base
+        assert_equal "https://api.minimax.io/anthropic", provider.api_base
       end
 
       test "does not write into openai_api_key" do

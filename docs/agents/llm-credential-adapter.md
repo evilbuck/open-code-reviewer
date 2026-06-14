@@ -91,6 +91,21 @@ lowercased to credential keys:
   `test/credentials/credentials_adapter_test.rb`,
   `test/integration/harness_credential_wiring_test.rb`.
 
+## `:minimax` provider
+
+The `:minimax` provider is the Anthropic-compatible adapter
+(`Harness::Providers::Minimax`, registered by `Harness::Engine` at boot).
+MiniMax exposes the API at `https://api.minimax.io/anthropic`
+([docs](https://platform.minimax.io/docs/api-reference/text-anthropic-api));
+that is also the `Harness::Providers::Minimax#DEFAULT_API_BASE` so no
+`llm.minimax_api_base` override is required.
+
+Supported model ids on the Anthropic-compat endpoint: `MiniMax-M3`,
+`MiniMax-M2.7`, `MiniMax-M2.7-highspeed`, `MiniMax-M2.5`,
+`MiniMax-M2.5-highspeed`, `MiniMax-M2.1`, `MiniMax-M2.1-highspeed`, `MiniMax-M2`.
+Address them as `minimax/<model>` in workflow `model:` strings (e.g.
+`model: "minimax/MiniMax-M3"`).
+
 ## Debugging
 
 ```ruby

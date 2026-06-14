@@ -6,11 +6,11 @@ Rails.application.config.after_initialize do
   Harness::Workflow.define :review_diff do
     step :summarize,
          uses: "review.summary",
-         model: "openai/gpt-5.2"
+         model: "minimax/MiniMax-M3"
 
     step :verdict,
          uses: "review.code_review",
-         model: "openai/gpt-5.2",
+         model: "minimax/MiniMax-M3",
          with: ->(ctx) { ctx.input.merge(summary: ctx[:summarize].output) }
   end
 end

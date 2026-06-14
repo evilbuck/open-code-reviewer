@@ -12,7 +12,8 @@ module Harness
     # pipeline and only override the wire-level details:
     #
     #   * `api_base` — read from `RubyLLM.config.minimax_api_base`, default
-    #     to the documented public endpoint.
+    #     to the documented public endpoint
+    #     (`https://api.minimax.io/anthropic`).
     #   * `headers` — read `x-api-key` from `RubyLLM.config.minimax_api_key`
     #     instead of the Anthropic key.
     #
@@ -20,7 +21,7 @@ module Harness
     # (Harness::Engine) under the slug `:minimax` so workflows can
     # address it as `provider: :minimax`.
     class Minimax < RubyLLM::Providers::Anthropic
-      DEFAULT_API_BASE = "https://api.minimax.io"
+      DEFAULT_API_BASE = "https://api.minimax.io/anthropic"
 
       def api_base
         @config.minimax_api_base || DEFAULT_API_BASE
