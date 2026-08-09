@@ -39,7 +39,7 @@ gem "harness", path: "engines/harness"
 gem "ruby_llm", "~> 1.0"
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 gem "octokit", "~> 9.0"
 
 # OAuth — Phase 2 of github-oauth-connect.
